@@ -71,13 +71,52 @@ document.addEventListener('input', (e) => {
 });
 
 // Demo submit handler (prevent real submission)
-document.addEventListener('submit', (e) => {
+document.addEventListener('submit', async (e) => {
 	if (e.target?.id === 'patientForm') {
 		e.preventDefault();
+		const form = e.target;
 		const resultBox = document.getElementById('predictionResult');
 		if (resultBox) {
 			resultBox.classList.remove('d-none');
-			resultBox.textContent = 'This is a placeholder. Prediction logic not yet implemented.';
+			resultBox.className = 'alert alert-info mt-3';
+			resultBox.textContent = 'Computing risk...';
+		}
+		try {
+			const formData = new FormData(form);
+			const resp = await fetch('/predict', {
+				method: 'POST',
+				body: formData
+			});
+			if (!resp.ok) throw new Error('Prediction failed');
+					const data = await resp.json();
+					if (data.risk == null) throw new Error('No risk returned');
+					const risk = Number(data.risk);
+					const pct = (risk * 100).toFixed(1);
+
+					// Map risk to severity
+					let alertClass = 'alert-info';
+					let label = 'Low risk';
+					if (risk >= 0.7) {
+						alertClass = 'alert-danger';
+						label = 'High risk';
+					} else if (risk >= 0.4) {
+						alertClass = 'alert-warning';
+						label = 'Moderate risk';
+					} else {
+						alertClass = 'alert-success';
+						label = 'Low risk';
+					}
+
+					if (resultBox) {
+						resultBox.className = `alert ${alertClass} mt-3`;
+						resultBox.innerHTML = `${label}: <strong>${pct}%</strong>`;
+					}
+		} catch (err) {
+			console.error(err);
+			if (resultBox) {
+				resultBox.className = 'alert alert-danger mt-3';
+				resultBox.textContent = 'Unable to compute risk at this time.';
+			}
 		}
 	}
 });
