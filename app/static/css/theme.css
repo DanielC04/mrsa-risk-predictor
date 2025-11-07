@@ -1,0 +1,54 @@
+/* Mount Sinai inspired palette (approximate) */
+:root {
+  --ms-blue: #0096d6;
+  --ms-navy: #003c78;
+  --ms-pink: #e3007f;
+  --ms-purple: #662d91;
+  --ms-teal: #00b1b0;
+  --ms-gray-100: #f8f9fa;
+  --ms-gray-200: #eef2f5;
+  --ms-gray-300: #d9e2ec;
+  --ms-gray-600: #5d6b7a;
+  --ms-gradient: linear-gradient(60deg, var(--ms-pink), var(--ms-purple), var(--ms-blue));
+  --ms-gradient-alt: linear-gradient(45deg, var(--ms-teal), var(--ms-blue));
+  --bs-primary: var(--ms-blue);
+  --bs-secondary: var(--ms-navy);
+  --bs-light: var(--ms-gray-100);
+  --bs-dark: #1e2732;
+  --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+body { font-family: var(--bs-body-font-family); background-color: var(--ms-gray-100); }
+.navbar { background: #fff; }
+.navbar-brand .brand-mark { width: 28px; height: 28px; background: var(--ms-gradient); border-radius: 6px; box-shadow: 0 0 0 4px rgba(0,0,0,.05); }
+.nav-link { font-weight: 500; }
+.nav-link.active { color: var(--ms-pink) !important; }
+
+.hero .gradient-text { background: var(--ms-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.btn-gradient { background: var(--ms-gradient); color: #fff; border: none; }
+.btn-gradient:hover { filter: brightness(1.1); }
+
+.feature-card { border: none; box-shadow: 0 2px 6px rgba(0,0,0,.05); transition: transform .2s, box-shadow .2s; }
+.feature-card:hover { transform: translateY(-4px); box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+
+.hero-graphic { background: var(--ms-gradient-alt); color: #fff; }
+
+footer { font-size: .85rem; }
+
+.btn-primary { background-color: var(--ms-blue); border-color: var(--ms-blue); }
+.btn-primary:hover { background-color: var(--ms-pink); border-color: var(--ms-pink); }
+.btn-outline-primary { color: var(--ms-blue); border-color: var(--ms-blue); }
+.btn-outline-primary:hover { background-color: var(--ms-blue); color: #fff; }
+
+.bg-gradient { background: var(--ms-gradient); }
+
+/* Utility */
+.opacity-75 { opacity: .75; }
+.ratio > * { border-radius: 12px; }
+
+.mrsaChart {
+    height: 500px !important;
+}
+.mrsaChart canvas {
+    height: 500px !important;
+}

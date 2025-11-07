@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% block title %}Home | Medical Data Hackathon{% endblock %}
+{% block content %}
+<section class="hero container py-5">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-6">
+      <h1 class="display-5 fw-bold mb-3 gradient-text">MRSA risk prediction</h1>
+      <p class="lead">Predict the risk of MRSA infections using patient data and machine learning.</p>
+      <div class="d-flex gap-3 flex-wrap">
+        <a href="#features" class="btn btn-primary btn-lg px-4">Predict risk now</a>
+        <a href="#contact" class="btn btn-outline-primary btn-lg px-4">Get Involved</a>
+      </div>
+    </div>
+    <!-- <div class="col-lg-6">
+      <div class="p-4 rounded-4 bg-white shadow-sm border">
+        <h2 class="h5 mb-3">Predicted MRSA cases over time</h2>
+        <canvas id="mrsaChart" max-height="500px !important" height="500px !important" aria-label="MRSA cases line chart" role="img"></canvas>
+      </div>
+    </div> -->
+  </div>
+</section>
+
+<section id="features" class="py-5 bg-light border-top border-bottom">
+  <div class="container">
+    <div class="row mb-4">
+      <div class="col-lg-10">
+        <h2 class="h1 fw-semibold">Patient intake</h2>
+        <p class="text-secondary mb-0">Enter general information, basic health data, antibiotic usage, and MRSA history (last 180 days). This form is for demo purposes and does not store data.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-12">
+        <form id="patientForm" class="needs-validation" novalidate action="#" method="post">
+          <div class="row g-4">
+            <!-- General information -->
+            <div class="col-12">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h3 class="h5 mb-3">General information</h3>
+                  <div class="row g-3">
+                    <div class="col-md-3">
+                      <label for="patientId" class="form-label">Patient ID (optional)</label>
+                      <input type="text" class="form-control" id="patientId" name="patient_id" autocomplete="off" />
+                    </div>
+                    <div class="col-md-3">
+                      <label for="firstName" class="form-label">First name</label>
+                      <input type="text" class="form-control" id="firstName" name="first_name" autocomplete="given-name" />
+                    </div>
+                    <div class="col-md-3">
+                      <label for="lastName" class="form-label">Last name</label>
+                      <input type="text" class="form-control" id="lastName" name="last_name" autocomplete="family-name" />
+                    </div>
+                    <div class="col-md-3">
+                      <label for="age" class="form-label">Age <span class="text-danger">*</span></label>
+                      <input type="number" class="form-control" id="age" name="age" min="0" max="120" required />
+                      <div class="invalid-feedback">Please enter a valid age.</div>
+                    </div>
+                    <div class="col-md-3">
+                      <label for="sex" class="form-label">Sex <span class="text-danger">*</span></label>
+                      <select id="sex" name="sex" class="form-select" required>
+                        <option value="" selected disabled>Choose...</option>
+                        <option>Female</option>
+                        <option>Male</option>
+                        <option>Intersex / DSD</option>
+                        <option>Prefer not to say</option>
+                      </select>
+                      <div class="invalid-feedback">Please choose a value.</div>
+                    </div>
+                    <div class="col-md-3">
+                      <label for="zip" class="form-label">ZIP (optional)</label>
+                      <input type="text" class="form-control" id="zip" name="zip" pattern="^[0-9A-Za-z\-\s]{3,10}$" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Basic health data -->
+            <div class="col-12">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h3 class="h5 mb-3">Basic health data</h3>
+                  <div class="row g-3">
+                    <div class="col-md-3">
+                      <label for="weight" class="form-label">Weight (kg)</label>
+                      <input type="number" class="form-control" id="weight" name="weight_kg" step="0.1" min="0" />
+                    </div>
+                    <div class="col-md-3">
+                      <label for="height" class="form-label">Height (cm)</label>
+                      <input type="number" class="form-control" id="height" name="height_cm" step="0.1" min="0" />
+                    </div>
+                    <div class="col-md-3">
+                      <label for="bmi" class="form-label">BMI</label>
+                      <input type="number" class="form-control" id="bmi" name="bmi" step="0.1" min="0" readonly />
+                    </div>
+                    <div class="col-md-3">
+                      <label for="temperature" class="form-label">Temperature (°C)</label>
+                      <input type="number" class="form-control" id="temperature" name="temperature_c" step="0.1" min="30" max="45" />
+                    </div>
+                    <div class="col-md-3">
+                      <label for="sbp" class="form-label">Systolic BP (mmHg)</label>
+                      <input type="number" class="form-control" id="sbp" name="systolic_bp" min="50" max="250" />
+                    </div>
+                    <div class="col-md-3">
+                      <label for="dbp" class="form-label">Diastolic BP (mmHg)</label>
+                      <input type="number" class="form-control" id="dbp" name="diastolic_bp" min="30" max="200" />
+                    </div>
+                    <div class="col-md-3">
+                      <label for="hr" class="form-label">Heart rate (bpm)</label>
+                      <input type="number" class="form-control" id="hr" name="heart_rate" min="20" max="250" />
+                    </div>
+                    <div class="col-md-6">
+                      <label for="comorbidities" class="form-label">Comorbidities</label>
+                      <select id="comorbidities" name="comorbidities" class="form-select" multiple>
+                        <option>Diabetes</option>
+                        <option>Chronic kidney disease</option>
+                        <option>COPD</option>
+                        <option>Cardiac disease</option>
+                        <option>Immunosuppressed</option>
+                      </select>
+                    </div>
+                    <div class="col-md-3">
+                      <label for="smoker" class="form-label">Smoker status</label>
+                      <select id="smoker" name="smoker_status" class="form-select">
+                        <option value="" selected>Unknown</option>
+                        <option>Never</option>
+                        <option>Former</option>
+                        <option>Current</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MRSA history -->
+            <div class="col-12">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h3 class="h5 mb-3">MRSA history (last 180 days)</h3>
+                  <div class="d-flex gap-4 align-items-center">
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="mrsa_last_180" id="mrsaYes" value="yes" required>
+                      <label class="form-check-label" for="mrsaYes">Yes</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="mrsa_last_180" id="mrsaNo" value="no" required>
+                      <label class="form-check-label" for="mrsaNo">No</label>
+                    </div>
+                    <div class="invalid-feedback d-block">Please select an option.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Antibiotics usage -->
+            <div class="col-12">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h3 class="h5 mb-3">Current antibiotics</h3>
+                  <div class="row g-3">
+                    <div class="col-md-8">
+                      <div class="row row-cols-2 row-cols-md-3 g-2">
+                        <div class="col">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="Vancomycin" id="abxVan" name="antibiotics[]">
+                            <label class="form-check-label" for="abxVan">Vancomycin</label>
+                          </div>
+                        </div>
+                        <div class="col">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="Linezolid" id="abxLin" name="antibiotics[]">
+                            <label class="form-check-label" for="abxLin">Linezolid</label>
+                          </div>
+                        </div>
+                        <div class="col">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="Daptomycin" id="abxDap" name="antibiotics[]">
+                            <label class="form-check-label" for="abxDap">Daptomycin</label>
+                          </div>
+                        </div>
+                        <div class="col">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="Ceftaroline" id="abxCef" name="antibiotics[]">
+                            <label class="form-check-label" for="abxCef">Ceftaroline</label>
+                          </div>
+                        </div>
+                        <div class="col">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="Clindamycin" id="abxCli" name="antibiotics[]">
+                            <label class="form-check-label" for="abxCli">Clindamycin</label>
+                          </div>
+                        </div>
+                        <div class="col">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="Doxycycline" id="abxDox" name="antibiotics[]">
+                            <label class="form-check-label" for="abxDox">Doxycycline</label>
+                          </div>
+                        </div>
+                        <div class="col">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="TMP-SMX" id="abxTmp" name="antibiotics[]">
+                            <label class="form-check-label" for="abxTmp">TMP-SMX</label>
+                          </div>
+                        </div>
+                        <div class="col">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="Other" id="abxOther" name="antibiotics[]">
+                            <label class="form-check-label" for="abxOther">Other</label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <label for="otherAntibiotics" class="form-label">If other, specify</label>
+                      <input type="text" class="form-control" id="otherAntibiotics" name="other_antibiotics" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end mt-4">
+            <button type="submit" class="btn btn-primary btn-lg">Predict risk (dummy)</button>
+          </div>
+          <div id="predictionResult" class="alert alert-info mt-3 d-none" role="alert" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="py-5">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <h2 class="h1 fw-semibold mb-3">Get Involved</h2>
+        <p class="text-secondary">Collaborators, clinicians, data scientists, and engineers welcome. Extend this platform with secure data ingestion, model serving, and interactive dashboards.</p>
+        <a href="mailto:info@example.com" class="btn btn-gradient px-4 py-2">Contact Us</a>
+      </div>
+      <div class="col-lg-6">
+        <div class="p-4 rounded-4 border bg-white shadow-sm">
+          <form>
+            <div class="mb-3">
+              <label class="form-label">Email address</label>
+              <input type="email" class="form-control" placeholder="you@example.com" disabled />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Message</label>
+              <textarea class="form-control" rows="3" placeholder="Coming soon..." disabled></textarea>
+            </div>
+            <button type="button" class="btn btn-secondary" disabled>Submit</button>
+            <div class="form-text">Form endpoint not yet implemented.</div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
